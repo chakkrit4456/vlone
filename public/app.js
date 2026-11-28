@@ -61,9 +61,7 @@ document.body.insertAdjacentHTML('afterbegin', `
 <aside id="drawer"><div class="dh"><span>${t('yourCart')} (<span id="dcount">0</span>)</span><button class="icon-btn" id="closeCart">✕</button></div><div class="db" id="dbody"></div><div class="df" id="dfoot"></div></aside>
 <div id="toast"></div>`);
 
-const fslogan = LANG === 'th' ? ['ยืนหยัดด้วยตัวเอง', 'ใส่ในสิ่งที่เป็น', 'ไม่ตามใคร'] : ['STAND ALONE', 'WEAR WHAT YOU MEAN', 'NO FOLLOWERS'];
 document.body.insertAdjacentHTML('beforeend', `<footer class="ft">
-  <div class="ft-tape"><div>${Array(8).fill(fslogan).flat().map((x) => `<span>${x}</span><b>✦</b>`).join('')}</div></div>
   <div class="ft-main">
     <div class="ft-brand">
       <div class="ft-logo">${logo3d('huge')}</div>
