@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VLONE</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<main class="wrap"><div class="pd" id="pd"><div class="skel"></div><div></div></div></main>
+<main class="wrap" id="rel" hidden><div class="head"><h2 class="title" data-i18n="related"></h2></div><div class="grid" id="relg"></div></main>
+<div id="zoom"><img alt=""></div>
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
+<script>
+const id = +new URLSearchParams(location.search).get('id');
+let size = null, qty = 1;
+fetch('/api/products/' + id).then(r => r.ok ? r.json() : null).then(p => {
+  if (!p) { pd.innerHTML = `<p>${t('notFound')}</p>`; return; }
+  document.title = p.name + ' — VLONE';
+  const sizes = p.sizes.split(',');
+  if (sizes.length === 1) size = sizes[0];
+  pd.innerHTML = `
+    <div class="gallery rv"><img src="/img/${p.id}.svg" alt=""><img src="/img/${p.id}.svg?v=back" alt=""></div>
+    <div class="info rv">
+      <div class="crumbs"><a href="/shop.html">${t('shop')}</a> / <a href="/shop.html?c=${p.category}">${catName(p.category)}</a></div>
+      <h1>${esc(p.name)}</h1>
+      <div class="price">${baht(p.price)}</div>
+      <div class="label"><span>${t('size')}</span><span class="sub">${p.stock > 0 ? (p.stock <= 5 ? t('left', p.stock) : t('inStock')) : t('soldOut')}</span></div>
+      <div class="sizes" id="sz">${sizes.map(s => `<button class="${s === size ? 'on' : ''}">${s}</button>`).join('')}</div>
+      <div class="label"><span>${t('qty')}</span></div>
+      <div class="qty"><button id="m">−</button><span id="q">1</span><button id="pl">+</button></div>
+      <div style="margin-top:26px"><button class="btn red" style="width:100%" id="add" ${p.stock ? '' : 'disabled'}>${p.stock ? t('addToCart') : t('soldOut')}</button></div>
+      <p class="err" id="msg"></p>
+      <div class="acc">
+        <details open><summary>${t('description')}</summary><p>${esc(desc(p))}</p></details>
+        <details><summary>${t('sizeGuide')}</summary><p>${t('sizeGuideTxt')}</p></details>
+        <details><summary>${t('shipping')}</summary><p>${t('shippingTxt')}</p></details>
+      </div>
+    </div>`;
+  sz.onclick = (e) => { if (e.target.tagName === 'BUTTON') { size = e.target.textContent; [...sz.children].forEach(b => b.classList.toggle('on', b === e.target)); msg.textContent = ''; } };
+  m.onclick = () => { qty = Math.max(1, qty - 1); q.textContent = qty; };
+  pl.onclick = () => { qty = Math.min(p.stock, 10, qty + 1); q.textContent = qty; };
+  add.onclick = () => {
+    if (!size) { msg.textContent = t('pickSize'); sz.classList.remove('shake'); void sz.offsetWidth; sz.classList.add('shake'); return; }
+    Cart.add({ id: p.id, name: p.name, price: p.price, size, qty });
+    toast(t('added', p.name)); openCart();
+  };
+  pd.querySelectorAll('.gallery img').forEach(img => img.onclick = () => { zoom.querySelector('img').src = img.src; zoom.classList.add('on'); });
+  zoom.onclick = () => zoom.classList.remove('on');
+  fetch('/api/products?category=' + p.category).then(r => r.json()).then(ps => {
+    ps = ps.filter(x => x.id !== p.id).slice(0, 4);
+    if (ps.length) { rel.hidden = false; relg.innerHTML = ps.map(card).join(''); }
+  });
+});
+</script>
+</body></html>

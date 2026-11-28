@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตะกร้า — VLONE</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<main class="wrap">
+  <h2 class="title" data-i18n="yourCart" style="margin-bottom:24px"></h2>
+  <div id="box"></div>
+</main>
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
+<script>
+function render() {
+  const c = Cart.get();
+  if (!c.length) { box.innerHTML = `<p>${t('cartEmpty')} — <a href="/shop.html"><u>${t('shopNow')}</u></a></p>`; return; }
+  const total = c.reduce((s, x) => s + x.price * x.qty, 0);
+  box.innerHTML = `<table><tr><th></th><th>${t('product')}</th><th>${t('size')}</th><th>${t('qty')}</th><th>${t('price')}</th><th></th></tr>
+    ${c.map((x, i) => `<tr><td><img src="/img/${x.id}.svg" width="70"></td><td>${esc(x.name)}</td><td>${esc(x.size)}</td>
+      <td><div class="qty"><button data-i="${i}" data-d="-1">−</button><span>${x.qty}</span><button data-i="${i}" data-d="1">+</button></div></td>
+      <td>${baht(x.price * x.qty)}</td><td><button data-i="${i}" data-d="x" style="border:0;background:none;color:inherit;cursor:pointer">✕</button></td></tr>`).join('')}
+    </table>
+    <div class="sum">
+      <div class="total">${t('total')} ${baht(total)}</div>
+      <div class="note">${t('testNote')}</div>
+      <button class="btn red" id="pay">${t('checkout')}</button>
+      <p class="err" id="msg"></p>
+    </div>`;
+  pay.onclick = checkout;
+}
+box.onclick = (e) => {
+  const i = e.target.dataset.i; if (i === undefined) return;
+  const c = Cart.get(), d = e.target.dataset.d;
+  if (d === 'x') c.splice(i, 1); else { c[i].qty = Math.max(1, Math.min(10, c[i].qty + +d)); }
+  Cart.set(c); render();
+};
+async function checkout() {
+  pay.disabled = true; pay.textContent = t('redirecting');
+  try {
+    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lang: LANG, items: Cart.get().map(({ id, size, qty }) => ({ id, size, qty })) }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    location.href = d.url;
+  } catch (e) { msg.textContent = e.message; pay.disabled = false; pay.textContent = t('checkout'); }
+}
+render();
+</script>
+</body></html>

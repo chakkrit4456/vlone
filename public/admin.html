@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — VLONE</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<main class="wrap">
+  <h2 class="title">ADMIN</h2>
+  <div id="login"><input id="pw" type="password" placeholder="รหัสผ่านแอดมิน" style="max-width:260px"> <button class="btn dark" id="go">เข้าสู่ระบบ</button><p class="err" id="lerr"></p></div>
+  <div id="panel" hidden>
+    <div class="filters"><button class="on" data-t="orders">Orders</button><button data-t="products">Products</button></div>
+    <div id="view"></div>
+  </div>
+</main>
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
+<script>
+let PW = '';
+try { PW = sessionStorage.getItem('zl_pw') || ''; } catch {}
+const api = (u, o = {}) => fetch(u, { ...o, headers: { 'Content-Type': 'application/json', 'x-admin-password': PW } });
+async function start() {
+  const r = await api('/api/admin/orders');
+  if (!r.ok) { lerr.textContent = PW ? 'รหัสผ่านไม่ถูกต้อง' : ''; return; }
+  try { sessionStorage.setItem('zl_pw', PW); } catch {}
+  login.hidden = true; panel.hidden = false; showOrders(await r.json());
+}
+go.onclick = () => { PW = pw.value; start(); };
+panel.querySelector('.filters').onclick = async (e) => {
+  const t = e.target.dataset.t; if (!t) return;
+  [...e.currentTarget.children].forEach(b => b.classList.toggle('on', b === e.target));
+  t === 'orders' ? showOrders(await (await api('/api/admin/orders')).json()) : showProducts();
+};
+function showOrders(os) {
+  const paid = os.filter(o => o.status === 'paid');
+  view.innerHTML = `<p style="margin-bottom:12px">ออเดอร์ที่ชำระแล้ว ${paid.length} รายการ · ยอดขาย ${baht(paid.reduce((s, o) => s + o.total, 0))}</p>
+  <table><tr><th>#</th><th>วันที่</th><th>ลูกค้า</th><th>สินค้า</th><th>ยอด</th><th>สถานะ</th></tr>
+  ${os.map(o => `<tr><td>VL${String(o.id).padStart(5, '0')}</td><td>${o.created_at}</td><td>${o.name || '-'}<br><small>${o.email || ''}</small></td>
+    <td>${o.items.map(i => `${i.name} (${i.size}) x${i.qty}`).join('<br>')}</td><td>${baht(o.total)}</td>
+    <td><span class="badge ${o.status}">${o.status}</span></td></tr>`).join('')}</table>`;
+}
+async function showProducts() {
+  const ps = await (await api('/api/admin/products')).json();
+  const row = (p) => `<tr data-id="${p.id || ''}">
+    <td>${p.id ? `<img src="/img/${p.id}.svg" width="50">` : 'ใหม่'}</td>
+    <td><input name="name" value="${p.name || ''}"><textarea name="description" rows="2">${p.description || ''}</textarea></td>
+    <td><select name="category">${['tee', 'hoodie', 'bottom', 'accessory'].map(c => `<option ${c === p.category ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        <input name="sizes" value="${p.sizes || 'S,M,L,XL'}"></td>
+    <td><input name="price" type="number" value="${p.price || ''}" placeholder="ราคา"><input name="stock" type="number" value="${p.stock ?? 20}" placeholder="สต็อก"></td>
+    <td><input name="color" type="color" value="${p.color || '#111111'}"><input name="accent" type="color" value="${p.accent || '#e63946'}"></td>
+    <td><label><input name="active" type="checkbox" style="width:auto" ${p.active !== 0 ? 'checked' : ''}> แสดง</label><br><button class="btn" style="padding:6px 14px;margin-top:6px">บันทึก</button></td></tr>`;
+  view.innerHTML = `<table><tr><th></th><th>ชื่อ / รายละเอียด</th><th>หมวด / ไซซ์</th><th>ราคา / สต็อก</th><th>สี</th><th></th></tr>${ps.map(row).join('')}${row({})}</table>`;
+  view.querySelectorAll('tr[data-id] button').forEach(b => b.onclick = async () => {
+    const tr = b.closest('tr'), id = tr.dataset.id, d = {};
+    tr.querySelectorAll('[name]').forEach(i => d[i.name] = i.type === 'checkbox' ? i.checked : i.value);
+    await api('/api/admin/products' + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', body: JSON.stringify(d) });
+    showProducts();
+  });
+}
+if (PW) start();
+</script>
+</body></html>

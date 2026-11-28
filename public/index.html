@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VLONE — สตรีทแวร์</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<section class="hero">
+  <div class="poster" style="background:#000 url(/media/hero.jpg) center/cover"></div>
+  <!-- ใช้วิดีโอ 2 ตัวสลับกันแบบเฟด เพื่อให้วนซ้ำต่อเนื่องไม่กะพริบ -->
+  <video class="hv" muted playsinline preload="auto" src="/media/hero.mp4"></video>
+  <video class="hv off" muted playsinline preload="auto" src="/media/hero.mp4"></video>
+  <div class="grain"></div>
+  <div class="txt">
+    <h1><span class="ln"><span>LIVE V<em>L</em>ONE</span></span><span class="ln"><span>DIE V<em>L</em>ONE</span></span></h1>
+    <p data-i18n="heroSub"></p>
+    <a class="btn" href="/shop.html" data-i18n="shopNow"></a>
+  </div>
+  <div class="scroll-cue" data-i18n="scroll"></div>
+</section>
+
+<main class="wrap">
+  <div class="head rv"><h2 class="title" data-i18n="newArrivals"></h2><a class="sub" href="/shop.html" data-i18n="viewAll"></a></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<section class="manifest rv"><p data-i18n="manifest"></p></section>
+
+<main class="wrap">
+  <div class="split">
+    <a class="rv" href="/shop.html?c=hoodie"><img src="/img/6.svg?v=back" alt=""><div><small data-i18n="category"></small><h3 data-i18n="hoodies"></h3></div></a>
+    <a class="rv" href="/shop.html?c=tee"><img src="/img/1.svg?v=back" alt=""><div><small data-i18n="category"></small><h3 data-i18n="tees"></h3></div></a>
+  </div>
+</main>
+
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
+<script>
+grid.innerHTML = skeleton(4);
+fetch('/api/products').then(r => r.json()).then(ps => grid.innerHTML = ps.slice(0, 8).map(card).join(''));
+
+// วนวิดีโอแบบ crossfade: ก่อนตัวที่เล่นอยู่จะจบ 1.2 วินาที ให้อีกตัวเริ่มเล่นจาก 0 แล้วเฟดเข้า
+(() => {
+  const vs = [...document.querySelectorAll('.hero .hv')];
+  const FADE = 1.5;
+  let cur = 0, switching = false;
+  vs.forEach(v => v.addEventListener('error', () => vs.forEach(x => x.remove())));
+  vs[0].play().catch(() => {});
+  function loop() {
+    const a = vs[cur], b = vs[1 - cur];
+    if (a.duration && !switching && a.currentTime >= a.duration - FADE) {
+      switching = true;
+      b.currentTime = 0;
+      b.play().catch(() => {});
+      b.classList.remove('off');
+      a.classList.add('off');
+      setTimeout(() => { a.pause(); cur = 1 - cur; switching = false; }, FADE * 1000 + 50);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

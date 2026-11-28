@@ -1,2 +1,6 @@
+node_modules
+.env
+data/*.db
 .claude/worktrees/
 .claude/settings.local.json
+strata
