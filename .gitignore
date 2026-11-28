@@ -4,3 +4,5 @@ data/*.db
 .claude/worktrees/
 .claude/settings.local.json
 strata
+
+_site/

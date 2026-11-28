@@ -1,1 +1,12 @@
-{"version":"0.0.1","configurations":[{"name":"zlone","runtimeExecutable":"node","runtimeArgs":["server.js"],"port":3000}]}
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "zlone", "runtimeExecutable": "node", "runtimeArgs": ["server.js"], "port": 3000 },
+    {
+      "name": "pages-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-e", "const e=require('express');const a=e();a.use('/vlone',e.static('_site'));a.listen(4173)"],
+      "port": 4173
+    }
+  ]
+}
