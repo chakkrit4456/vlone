@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Track order — VLONE</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<main class="wrap">
+  <h2 class="title" data-i18n="trackOrder"></h2>
+  <p class="sub" data-i18n="trackTxt"></p>
+  <form class="track-form" id="f">
+    <input id="oid" required autocomplete="off">
+    <input id="oem" type="email" required autocomplete="email">
+    <button class="btn dark" id="fb"></button>
+    <p class="err" id="msg"></p>
+  </form>
+  <div id="res"></div>
+</main>
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
+<script>
+oid.placeholder = t('orderId') + ' (VL00001)'; oem.placeholder = t('email'); fb.textContent = t('find');
+const qp = new URLSearchParams(location.search);
+if (qp.get('id')) oid.value = qp.get('id');
+const steps = ['paid', 'shipped', 'delivered'];
+f.onsubmit = async (e) => {
+  e.preventDefault(); msg.textContent = ''; res.innerHTML = '';
+  const r = await fetch('/api/orders/lookup?id=' + encodeURIComponent(oid.value.trim()) + '&email=' + encodeURIComponent(oem.value.trim()));
+  if (!r.ok) { msg.textContent = t('orderNotFound'); return; }
+  const o = await r.json();
+  const at = steps.indexOf(o.status);
+  res.innerHTML = `<p>${t('orderNo')} <b>#${esc(o.no)}</b> · ${t('status')} <span class="badge ${esc(o.status)}">${esc(t(o.status))}</span></p>
+    <p class="sub" style="margin:6px 0 14px">${t('orderedAt')} ${esc(o.created_at)}${o.tracking ? ` · ${t('trackingNo')} <b>${esc(o.tracking)}</b>` : ''}</p>
+    ${at >= 0 ? `<div class="filters" style="margin-bottom:16px">${steps.map((s, i) => `<button type="button" class="${i <= at ? 'on' : ''}" disabled>${esc(t(s))}</button>`).join('')}</div>` : ''}
+    <table>${o.items.map(i => `<tr><td>${esc(i.name)}</td><td>${esc(i.size)}</td><td>x${i.qty}</td><td>${baht(i.price * i.qty)}</td></tr>`).join('')}</table>
+    <div class="sum"><div class="total">${t('total')} ${baht(o.total)}</div></div>`;
+};
+</script>
+</body></html>

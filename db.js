@@ -1,8 +1,11 @@
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync } from 'node:fs';
 
-mkdirSync(new URL('./data/', import.meta.url), { recursive: true });
-export const db = new DatabaseSync(new URL('./data/zlone.db', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1'));
+const fp = (rel) => new URL(rel, import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1');
+mkdirSync(fp('./data/'), { recursive: true });
+// ย้ายฐานข้อมูลจากชื่อเดิม (zlone.db) มาเป็น vlone.db โดยเก็บออเดอร์เดิมไว้
+if (existsSync(fp('./data/zlone.db')) && !existsSync(fp('./data/vlone.db'))) renameSync(fp('./data/zlone.db'), fp('./data/vlone.db'));
+export const db = new DatabaseSync(fp('./data/vlone.db'));
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS products (
@@ -39,6 +42,8 @@ CREATE TABLE IF NOT EXISTS order_items (
 `);
 
 try { db.exec("ALTER TABLE products ADD COLUMN description_en TEXT NOT NULL DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE orders ADD COLUMN tracking TEXT NOT NULL DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE orders ADD COLUMN updated_at TEXT"); } catch {}
 const EN = {
   'VLONE Static Tee': 'Oversized 240gsm cotton tee with a V logo print on the chest.',
   'VLONE Ghost Tee': 'White tee with a ghost graphic printed on the back.',

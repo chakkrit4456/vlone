@@ -1,7 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "zlone", "runtimeExecutable": "node", "runtimeArgs": ["server.js"], "port": 3000 },
+    { "name": "vlone", "runtimeExecutable": "node", "runtimeArgs": ["server.js"], "port": 3000 },
     {
       "name": "pages-preview",
       "runtimeExecutable": "node",

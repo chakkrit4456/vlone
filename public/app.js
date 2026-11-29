@@ -8,8 +8,8 @@ const ICON = {
 };
 
 const Cart = {
-  get() { try { return JSON.parse(localStorage.getItem('zlone_cart')) || []; } catch { return []; } },
-  set(c) { try { localStorage.setItem('zlone_cart', JSON.stringify(c)); } catch {} renderCount(); renderDrawer(); },
+  get() { try { return JSON.parse(localStorage.getItem('vlone_cart')) || []; } catch { return []; } },
+  set(c) { try { localStorage.setItem('vlone_cart', JSON.stringify(c)); } catch {} renderCount(); renderDrawer(); },
   add(item) {
     const c = Cart.get();
     const f = c.find((x) => x.id === item.id && x.size === item.size);
@@ -71,7 +71,7 @@ document.body.insertAdjacentHTML('beforeend', `<footer class="ft">
     </div>
     <div class="ft-grid">
       <div class="ft-col"><h4><i>01</i>${t('shop')}</h4><a href="/shop.html?c=tee">${t('tees')}</a><a href="/shop.html?c=hoodie">${t('hoodies')}</a><a href="/shop.html?c=bottom">${t('bottoms')}</a><a href="/shop.html?c=accessory">${t('accessories')}</a></div>
-      <div class="ft-col"><h4><i>02</i>${t('help')}</h4><a href="/cart.html">${t('cart')}</a><a href="#">${t('shipping')}</a><a href="#">${t('returns')}</a><a href="/admin.html">${t('admin')}</a></div>
+      <div class="ft-col"><h4><i>02</i>${t('help')}</h4><a href="/cart.html">${t('cart')}</a><a href="/track.html">${t('trackOrder')}</a><a href="#">${t('shipping')}</a><a href="#">${t('returns')}</a><a href="/admin.html">${t('admin')}</a></div>
       <div class="ft-col ft-nl"><h4><i>03</i>${t('newsletter')}</h4><p>${t('nlTxt')}</p>
         <form class="nl2" onsubmit="event.preventDefault();toast(t('thanksNl'));this.reset()"><input type="email" required placeholder="${t('email')}"><button aria-label="${t('join')}">→</button></form>
         <div class="ft-social">${['IG', 'TT', 'YT', 'X'].map((s) => `<a href="#" aria-label="${s}">${s}</a>`).join('')}</div>

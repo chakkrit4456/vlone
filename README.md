@@ -6,8 +6,12 @@
 - หน้าแรก / หน้ารวมสินค้า (กรองตามหมวด) / หน้าสินค้า (เลือกไซซ์ จำนวน) / ตะกร้า
 - ชำระเงินผ่าน Stripe Checkout → ยืนยันผลกับ Stripe → บันทึกออเดอร์ + ตัดสต็อกในฐานข้อมูล
 - Webhook `checkout.session.completed` (ตัวเลือกเสริม)
-- หลังบ้าน `/admin.html` ดูออเดอร์และยอดขาย, เพิ่ม/แก้ไขสินค้า
-- ฐานข้อมูล SQLite ในตัว Node (`node:sqlite`) ไฟล์อยู่ที่ `data/zlone.db`
+- Webhook รองรับ `checkout.session.expired` — ออเดอร์ค้างจ่ายเกิน 24 ชม. เปลี่ยนเป็น `expired` อัตโนมัติ
+- สถานะออเดอร์: pending → paid → shipped → delivered (หรือ cancelled / expired) พร้อมเลขพัสดุ; ยกเลิกออเดอร์ที่จ่ายแล้วจะคืนสต็อก
+- หน้าติดตามคำสั่งซื้อ `/track.html` (เลขออเดอร์ VLxxxxx + อีเมล)
+- หลังบ้าน `/admin.html`: สรุปยอดขาย/รอจัดส่ง/สต็อกใกล้หมด, กรองสถานะ, อัปเดตสถานะ+เลขพัสดุ, ดาวน์โหลด CSV, เพิ่ม/แก้ไข/ลบสินค้า
+- ตรวจสุขภาพระบบ `GET /api/health`
+- ฐานข้อมูล SQLite ในตัว Node (`node:sqlite`, ต้องใช้ Node 22.5+) ไฟล์อยู่ที่ `data/vlone.db` (ถ้ามี `data/zlone.db` เดิมจะย้ายชื่อให้อัตโนมัติ)
 
 ## วิธีรัน
 1. สมัคร Stripe ฟรีที่ https://dashboard.stripe.com/register (ไม่ต้องยืนยันธุรกิจ)
@@ -34,3 +38,9 @@
 
 ## แอดมิน
 http://localhost:3000/admin.html รหัสผ่านตาม `ADMIN_PASSWORD` ใน `.env` (ค่าเริ่มต้น `admin1234`)
+
+## เปิดใช้งานจริง (deploy)
+- ตั้ง `NODE_ENV=production`, `BASE_URL=https://โดเมนของคุณ`, และ `ADMIN_PASSWORD` ใหม่ (ระบบจะไม่ยอมรันถ้ายังเป็นค่าเริ่มต้น)
+- ตั้ง webhook ใน Stripe Dashboard ชี้ไป `https://โดเมนของคุณ/webhook` เลือก event `checkout.session.completed` และ `checkout.session.expired`
+- สำรองไฟล์ `data/vlone.db` เป็นประจำ
+- ระบบยังบังคับใช้ Stripe **test key** เท่านั้น (ป้องกันการเก็บเงินจริงในโปรเจคจบ)

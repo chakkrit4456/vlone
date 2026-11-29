@@ -11,10 +11,10 @@ fetch('/api/orders/by-session/' + encodeURIComponent(sid)).then(r => r.json()).t
   if (o.error) { box.innerHTML = '<p class="err">' + esc(o.error) + '</p>'; return; }
   if (o.status === 'paid') Cart.clear();
   box.innerHTML = `<h2 class="title">${o.status === 'paid' ? t('thanks') : t('waiting')}</h2>
-    <p style="margin-top:16px">${t('orderNo')} <b>#ZL${String(o.id).padStart(5, '0')}</b> · ${t('status')} <span class="badge ${o.status}">${t(o.status)}</span></p>
+    <p style="margin-top:16px">${t('orderNo')} <b>#${o.no}</b> · ${t('status')} <span class="badge ${o.status}">${t(o.status)}</span></p>
     <p style="margin:8px 0 20px;color:#888">${esc(o.name || '')} · ${esc(o.email || '')}<br>${esc(o.address || '')}</p>
     <table>${o.items.map(i => `<tr><td>${esc(i.name)}</td><td>${esc(i.size)}</td><td>x${i.qty}</td><td>${baht(i.price * i.qty)}</td></tr>`).join('')}</table>
-    <div class="sum"><div class="total">${t('total')} ${baht(o.total)}</div><a class="btn dark" href="/shop.html">${t('continueShop')}</a></div>`;
+    <div class="sum"><div class="total">${t('total')} ${baht(o.total)}</div><a class="btn" href="/track.html?id=${o.no}">${t('trackOrder')}</a> <a class="btn dark" href="/shop.html">${t('continueShop')}</a></div>`;
 });
 </script>
 </body></html>

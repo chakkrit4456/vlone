@@ -1,6 +1,8 @@
+// ย้ายค่าที่บันทึกไว้จากชื่อเดิม (zlone_*) มาเป็น vlone_*
+try { ["cart", "theme", "lang"].forEach((k) => { const o = localStorage.getItem("zlone_" + k); if (o !== null) { if (localStorage.getItem("vlone_" + k) === null) localStorage.setItem("vlone_" + k, o); localStorage.removeItem("zlone_" + k); } }); } catch {}
 // ธีมสว่าง/มืด (ค่าเริ่มต้น: ตามระบบ)
-(() => { let th = null; try { th = localStorage.getItem("zlone_theme"); } catch {} if (!th) th = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.dataset.theme = th; })();
-function toggleTheme() { const n = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = n; try { localStorage.setItem("zlone_theme", n); } catch {} }
+(() => { let th = null; try { th = localStorage.getItem("vlone_theme"); } catch {} if (!th) th = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.dataset.theme = th; })();
+function toggleTheme() { const n = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = n; try { localStorage.setItem("vlone_theme", n); } catch {} }
 // ระบบสองภาษา (ค่าเริ่มต้นภาษาไทย)
 const I18N = {
   th: {
@@ -28,6 +30,9 @@ const I18N = {
     orderNo: 'หมายเลขคำสั่งซื้อ', status: 'สถานะ', paid: 'ชำระแล้ว', pending: 'รอชำระ', continueShop: 'เลือกซื้อสินค้าต่อ',
     help: 'ช่วยเหลือ', returns: 'การคืนสินค้า', admin: 'ผู้ดูแลระบบ', newsletter: 'รับข่าวสาร', nlTxt: 'รับข่าวดรอปใหม่ก่อนใคร',
     email: 'อีเมล', join: 'สมัคร →', thanksNl: 'ขอบคุณที่สมัครรับข่าวสาร',
+    trackOrder: 'ติดตามคำสั่งซื้อ', trackTxt: 'กรอกหมายเลขคำสั่งซื้อ (เช่น VL00001) และอีเมลที่ใช้ชำระเงิน', orderId: 'หมายเลขคำสั่งซื้อ', find: 'ค้นหา',
+    orderNotFound: 'ไม่พบคำสั่งซื้อ — ตรวจสอบหมายเลขและอีเมลอีกครั้ง', trackingNo: 'เลขพัสดุ', orderedAt: 'สั่งซื้อเมื่อ',
+    shipped: 'จัดส่งแล้ว', delivered: 'ได้รับสินค้าแล้ว', cancelled: 'ยกเลิก', expired: 'หมดอายุ',
     copy: 'VLONE — โปรเจคจบการศึกษา · ระบบชำระเงินใช้ STRIPE โหมดทดสอบ · ไม่มีการเรียกเก็บเงินจริง',
   },
   en: {
@@ -55,17 +60,20 @@ const I18N = {
     orderNo: 'Order number', status: 'Status', paid: 'Paid', pending: 'Pending', continueShop: 'Continue shopping',
     help: 'Help', returns: 'Returns', admin: 'Admin', newsletter: 'Newsletter', nlTxt: 'Get new drops first',
     email: 'Email', join: 'Join →', thanksNl: 'Thanks for subscribing',
+    trackOrder: 'Track order', trackTxt: 'Enter your order number (e.g. VL00001) and the email you paid with', orderId: 'Order number', find: 'Find',
+    orderNotFound: 'Order not found — check the number and email', trackingNo: 'Tracking no.', orderedAt: 'Ordered',
+    shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', expired: 'Expired',
     copy: 'VLONE — FINAL YEAR PROJECT · PAYMENTS RUN IN STRIPE TEST MODE · NO REAL MONEY IS CHARGED',
   },
 };
 let LANG = 'th';
-try { LANG = localStorage.getItem('zlone_lang') || 'th'; } catch {}
+try { LANG = localStorage.getItem('vlone_lang') || 'th'; } catch {}
 if (!I18N[LANG]) LANG = 'th';
 document.documentElement.lang = LANG;
 const t = (k, ...a) => { const v = I18N[LANG][k] ?? I18N.th[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
 const desc = (p) => (LANG === 'en' && p.description_en) || p.description;
 const catName = (c) => t({ tee: 'tees', hoodie: 'hoodies', bottom: 'bottoms', accessory: 'accessories' }[c] || 'all');
-function setLang(l) { try { localStorage.setItem('zlone_lang', l); } catch {} location.reload(); }
+function setLang(l) { try { localStorage.setItem('vlone_lang', l); } catch {} location.reload(); }
 // แปลข้อความคงที่ที่มี data-i18n
 function applyI18n(root = document) {
   root.querySelectorAll('[data-i18n]').forEach((el) => { el.innerHTML = t(el.dataset.i18n); });

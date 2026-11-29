@@ -231,6 +231,11 @@ footer .copy { text-align: center; padding: 18px; font: 11px "Space Mono"; color
 input, select, textarea { font: 14px 'Prompt'; padding: 8px; border: 1px solid var(--line); background: var(--input); color: var(--fg); width: 100%; }
 .badge { padding: 2px 8px; font-size: 11px; color: #fff; font-family: 'Space Mono'; }
 .badge.paid { background: #2a9d8f; } .badge.pending { background: #999; }
+.badge.shipped { background: #457b9d; } .badge.delivered { background: #1d3557; } .badge.cancelled { background: var(--accent); } .badge.expired { background: #555; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 0 0 18px; }
+.stats > div { border: 1px solid var(--line); padding: 14px; } .stats b { display: block; font: 700 22px "Space Mono"; margin-top: 4px; }
+.adm-scroll { overflow-x: auto; } .low { color: var(--accent); font-weight: 700; }
+.track-form { display: grid; gap: 10px; max-width: 420px; margin: 18px 0; }
 
 @media (max-width: 860px) {
   header { grid-template-columns: auto 1fr auto; padding: 12px 16px; }

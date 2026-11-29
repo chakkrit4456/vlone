@@ -55,7 +55,7 @@
 | ภาษา | **JavaScript** (ES Modules) | ใช้ภาษาเดียวทั้งฝั่งหน้าเว็บและเซิร์ฟเวอร์ |
 | Runtime | **Node.js** (เวอร์ชัน 22 ขึ้นไป ตอนพัฒนาใช้ v26) | รันเซิร์ฟเวอร์ |
 | Web framework | **Express 4** | ทำ REST API และเสิร์ฟไฟล์หน้าเว็บ |
-| ฐานข้อมูล | **SQLite** ผ่าน `node:sqlite` ที่ติดมากับ Node | เก็บตาราง products, orders, order_items ในไฟล์ `data/zlone.db` |
+| ฐานข้อมูล | **SQLite** ผ่าน `node:sqlite` ที่ติดมากับ Node | เก็บตาราง products, orders, order_items ในไฟล์ `data/vlone.db` |
 | ระบบชำระเงิน | **Stripe** (Checkout + Webhook) โหมดทดสอบ | รับชำระเงินด้วยบัตร |
 | Frontend | **HTML, CSS, JavaScript ล้วน** ไม่ใช้ framework | หน้าร้าน ตะกร้า หลังบ้าน |
 | รูปสินค้า | **SVG ที่สร้างด้วยโค้ด** (`svg.js`) | วาดรูปเสื้อผ้าตามสีของสินค้าแต่ละชิ้น ไม่ต้องใช้ไฟล์รูป |
