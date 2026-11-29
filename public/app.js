@@ -65,7 +65,7 @@ document.body.insertAdjacentHTML('beforeend', `<footer class="ft">
   <div class="ft-main">
     <div class="ft-brand">
       <div class="ft-logo">${logo3d('huge')}</div>
-      <p class="ft-tag"><span class="stk s1">EST. ${new Date().getFullYear()}</span><span class="stk s2">BANGKOK</span><span class="stk s3">COLLECTION 01</span></p>
+      <p class="ft-tag"><span class="stk s1">EST. ${new Date().getFullYear()}</span><span class="stk s2">ROI-ET</span><span class="stk s3">COLLECTION 01</span></p>
     </div>
     <div class="ft-grid">
       <div class="ft-col"><h4><i>01</i>${t('shop')}</h4><a href="/shop.html?c=tee">${t('tees')}</a><a href="/shop.html?c=hoodie">${t('hoodies')}</a><a href="/shop.html?c=bottom">${t('bottoms')}</a><a href="/shop.html?c=accessory">${t('accessories')}</a></div>
